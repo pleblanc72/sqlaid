@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.vs/
+**/node_modules/
+**/.venv/
+**/__pycache__/
+**/.ipynb_checkpoints/
+**/TestResults/
+**/appsettings.Local.json
+**/*.user
+.env
+.env.*
+*.pptx

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClearPath | From words to meaning</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">C<span>+</span></span> CLEARPATH <small>CASE EXPLORER</small></a>
+    <span class="live"><span></span> LIVE SQL <span class="divider">/</span> WORKSHOP EDITION</span>
+  </header>
+  <main>
+    <nav class="chapters" aria-label="Demo chapter">
+      <button class="chapter active" id="opening-tab" aria-pressed="true"><span>01</span> The search problem</button>
+      <button class="chapter" id="reveal-tab" aria-pressed="false"><span>02</span> Meaning + keywords</button>
+      <button class="chapter" id="closing-tab" aria-pressed="false"><span>03</span> The review brief</button>
+    </nav>
+
+    <section id="opening">
+      <div class="eyebrow">THE OPENING / LAB 1</div>
+      <h1>The case is there.<br><span>Can you find it?</span></h1>
+      <p class="lead">Same database. Different words. Explore what happens when a search<br class="desktop"> has to bridge the gap between how people speak and how cases are recorded.</p>
+      <div class="workspace">
+        <div class="search-panel panel">
+          <div class="section-label">START WITH A SCENARIO</div>
+          <div class="scenarios">
+            <button class="scenario selected" data-query="heart attack">Heart attack</button>
+            <button class="scenario" data-query="can't breathe">Can't breathe</button>
+            <button class="scenario" data-query="stroke">Stroke</button>
+          </div>
+          <form id="search-form">
+            <label for="query">What would you search for?</label>
+            <div class="input-row"><input id="query" value="heart attack" maxlength="4000" required><button class="primary" id="search-button">Search cases <span>↗</span></button></div>
+            <label for="method">Search method</label>
+            <select id="method">
+              <option value="like">Wildcard / LIKE</option>
+              <option value="contains">Full-text / exact phrase (CONTAINS)</option>
+              <option value="freetext">Full-text / linguistic matching (FREETEXT)</option>
+            </select>
+            <p class="hint">LIKE wraps your input in %. CONTAINS searches a phrase. FREETEXT uses SQL's linguistic matching, not embeddings.</p>
+          </form>
+          <details><summary>Show the SQL</summary><pre id="search-sql"></pre><p class="hint">Inputs are passed as SQL parameters. All opening methods search the same two fields: ChiefComplaint and Symptoms.</p></details>
+        </div>
+        <aside class="story-panel panel">
+          <span class="story-number">THE QUESTION THAT STARTS THE DAY</span>
+          <h2>Missing data.<br>Or missing meaning?</h2>
+          <p>No matching records doesn't mean no relevant cases exist.</p>
+          <div class="story-rule"></div>
+          <p class="small">Try a familiar phrase. Then try <strong>chest pain</strong>. Did the data change, or did your vocabulary?</p>
+          <button class="text-button" id="pin-button" disabled>Pin this search for the reveal →</button>
+          <p class="small" id="pin-status" role="status"></p>
+        </aside>
+      </div>
+      <div class="results-heading"><h2>Historical cases</h2><span id="search-meta">Ready when you are</span></div>
+      <p class="hint">Long results scroll inside the panel. Use your mouse wheel, touch, or focus the panel and use the arrow keys.</p>
+      <div id="search-results" class="results scroll-region" role="region" aria-label="Historical search results" tabindex="0" aria-live="polite"><div class="empty"><span class="empty-icon">⌕</span><h3>Start with the words you know.</h3><p>The opening uses SQL text search only. No model calls.</p></div></div>
+    </section>
+
+    <section id="reveal" hidden>
+      <div class="eyebrow">THE REVEAL / LABS 5 + 6</div>
+      <h1>Same words.<br><span>A different way to find.</span></h1>
+      <p class="lead">First match the words. Then search by meaning.<br class="desktop"> Finally, bring both signals together. You built the SQL behind every step.</p>
+      <div id="reveal-pinned" class="pinned" hidden></div>
+      <div class="panel reveal-input">
+        <div class="reveal-topline"><div class="section-label">ONE QUERY / THREE WAYS TO SEARCH</div><button class="text-button" id="use-pinned" disabled>Use my pinned search →</button></div>
+        <label for="reveal-query">Search phrase · shared by all three columns</label>
+        <input id="reveal-query" maxlength="4000" required value="heart attack">
+        <div class="reveal-settings">
+          <div><label for="reveal-baseline">Text-search baseline</label><select id="reveal-baseline"><option value="like">Wildcard / LIKE</option><option value="contains">Full-text / phrase (CONTAINS)</option><option value="freetext">Full-text / linguistic matching (FREETEXT)</option></select></div>
+          <div><label for="reveal-embedding">Embedding content · semantic + hybrid</label><select id="reveal-embedding"><option value="SymptomsOnly">SymptomsOnly · complaint + symptoms</option><option value="FullCase">FullCase · includes diagnosis + treatment</option></select></div>
+        </div>
+        <label for="reveal-keywords">Hybrid keyword expression · explicit, not generated</label>
+        <input id="reveal-keywords" maxlength="4000" required value="&quot;heart attack&quot;">
+        <p class="hint">Start with the same phrase. Then try adding OR "chest pain" to see how keyword candidates contribute. Editing the query, baseline, or embedding content clears the comparison; editing only keywords clears hybrid results.</p>
+        <p class="comparison-note" id="comparison-note">SymptomsOnly keeps semantic content aligned with the opening's complaint/symptom fields. The unchanged Lab 6 keyword branch also searches Diagnosis and TreatmentPlan. This is a teaching comparison, not a controlled relevance or speed benchmark.</p>
+      </div>
+      <p class="hint">Each result column scrolls independently. Use your mouse wheel, touch, or focus a results panel and use the arrow keys.</p>
+      <div class="comparison-grid">
+        <section class="comparison-column">
+          <div class="step-tag">01 / THE WORDS</div>
+          <h2>Match the text</h2><p class="column-story">Does the record use your wording?</p>
+          <button class="primary" id="baseline-button" type="button">Run text search</button>
+          <p class="hint">SQL reads only. No model calls.</p>
+          <div class="results-heading"><span id="baseline-meta" role="status">Ready to compare</span></div>
+          <div id="baseline-results" class="results scroll-region" role="region" aria-label="Text comparison results" tabindex="0" aria-live="polite"><div class="empty">Run the baseline first.</div></div>
+          <details><summary>Show the SQL</summary><pre id="baseline-sql"></pre></details>
+        </section>
+        <section class="comparison-column">
+          <div class="step-tag">02 / THE MEANING · LAB 5</div>
+          <h2>Find related cases</h2><p class="column-story">Can different words describe something similar?</p>
+          <button class="primary" id="semantic-button" type="button">Search by meaning</button>
+          <p class="hint">One billable query-embedding request. No chat.</p>
+          <div class="results-heading"><span id="semantic-meta" role="status">Top 5 requested</span></div>
+          <div id="semantic-results" class="results scroll-region" role="region" aria-label="Semantic comparison results" tabindex="0" aria-live="polite"><div class="empty">Reveal semantic search after Lab 5.</div></div>
+          <details><summary>Show the SQL</summary><pre id="semantic-sql"></pre></details>
+        </section>
+        <section class="comparison-column">
+          <div class="step-tag">03 / BOTH SIGNALS · LAB 6</div>
+          <h2>Keep useful keywords</h2><p class="column-story">Meaning and keywords can work together.</p>
+          <button class="primary" id="hybrid-button" type="button">Run hybrid search</button>
+          <p class="hint">One billable query-embedding request. No chat.</p>
+          <div class="results-heading"><span id="hybrid-meta" role="status">Top 5 requested</span></div>
+          <div id="hybrid-results" class="results scroll-region" role="region" aria-label="Hybrid comparison results" tabindex="0" aria-live="polite"><div class="empty">Reveal reciprocal rank fusion after Lab 6.</div></div>
+          <details><summary>Show the SQL</summary><pre id="hybrid-sql"></pre></details>
+        </section>
+      </div>
+      <div class="reveal-takeaway"><h2>We didn't replace search.</h2><p>We gave different kinds of search a way to work together. Next: let SQL turn retrieved cases into a reviewable brief.</p><button class="text-button" id="to-capstone">Continue to the capstone →</button></div>
+    </section>
+
+    <section id="closing" hidden>
+      <div class="eyebrow">THE CAPSTONE / LAB 7</div>
+      <h1>From matching cases<br><span>to a reviewable brief.</span></h1>
+      <p class="lead">One stored procedure. Two result sets. The SQL you built today<br class="desktop"> retrieves historical cases and generates a brief for review.</p>
+      <div id="pinned" class="pinned" hidden></div>
+      <div class="panel brief-input">
+        <form id="brief-form">
+          <label for="description">New case description · approved workshop data only</label>
+          <textarea id="description" rows="3" maxlength="4000" required>58 year old male presenting with chest tightness, shortness of breath, and pain radiating to the left arm over the past 24 hours.</textarea>
+          <label for="keywords">Full-text keyword expression · passed directly to the lab procedure</label>
+          <input id="keywords" maxlength="4000" required value="&quot;chest tightness&quot; OR &quot;shortness of breath&quot; OR &quot;chest pain&quot;">
+          <div class="brief-actions"><p class="hint">Makes billable embedding + chat requests. Results appear together when the procedure finishes.</p><button class="primary" id="brief-button">Generate review brief <span>↗</span></button></div>
+        </form>
+        <details><summary>Show the SQL</summary><pre>EXEC dbo.usp_ClearPath_RAG_Search
+    @PatientDescription = @Description,
+    @KeywordSearch = @Keywords,
+    @TopN = 5;
+
+-- Result set 1: retrieved cases
+-- Result set 2: ClinicalSummary
+-- Uses the lab's default FullCase embeddings and RRF weights.</pre></details>
+      </div>
+      <p class="hint">Retrieved cases and the generated brief scroll independently. Use your mouse wheel, touch, or focus either panel and use the arrow keys.</p>
+      <div class="capstone-grid">
+        <section><div class="results-heading"><h2>Retrieved evidence</h2><span id="brief-meta">Top 5 requested</span></div><div id="brief-cases" class="results scroll-region" role="region" aria-label="Retrieved evidence" tabindex="0"><div class="empty"><h3>Evidence stays visible.</h3><p>Historical cases returned by the lab's hybrid search will appear here.</p></div></div></section>
+        <section><div class="results-heading"><h2>Generated review brief</h2><span class="ai-label">AI GENERATED</span></div><div class="panel summary-panel"><p class="summary-disclaimer">For educational review only. Not a diagnosis. Physician review required.</p><div id="brief-summary" class="summary-text scroll-region" role="region" aria-label="Generated review brief" tabindex="0" aria-live="polite">Your generated ClinicalSummary will appear here, alongside its retrieved case context.</div><p class="hint">The procedure numbers context as Case 1, Case 2, etc., not by database ID. Retrieval positions are labeled beside the brief, but are not verified claim-level citations.</p></div></section>
+      </div>
+    </section>
+    <div id="error" role="alert" hidden></div>
+    <footer><span>CLEARPATH / SQL AI IN A DAY</span><p>Educational retrieval demonstration · not a validated clinical tool.<br>Similarity and ranking scores are not diagnostic confidence.</p><span>YOUR DATA. YOUR SQL. NEW POSSIBILITIES.</span></footer>
+  </main>
+</body>
+</html>

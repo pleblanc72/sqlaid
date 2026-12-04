@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ClearPath.Tests/ClearPath.Tests.csproj" />
+  <Project Path="ClearPath/ClearPath.csproj" />
+</Solution>
